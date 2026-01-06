@@ -8,6 +8,12 @@ from playwright.sync_api import sync_playwright
 SCRIPT_DIR = Path(__file__).parent.resolve()
 FONT_PATH = SCRIPT_DIR / "Gerstner-Programm-Medium.otf"
 
+FOOTER_TEMPLATE = '''
+<div style="width: 100%; font-size: 9px; color: #999; text-align: right; padding-right: 0.5in;">
+    Generated using <a href="https://skop.dev" style="color: #999; text-decoration: none;">skop.dev</a>
+</div>
+'''
+
 def get_font_base64():
     with open(FONT_PATH, 'rb') as f:
         return base64.b64encode(f.read()).decode('utf-8')
@@ -135,7 +141,10 @@ def convert_html_to_pdf(input_path, output_path=None):
                 'left': '1.25in',
                 'right': '1.25in'
             },
-            print_background=True
+            print_background=True,
+            display_header_footer=True,
+            header_template='<span></span>',
+            footer_template=FOOTER_TEMPLATE
         )
         browser.close()
     
@@ -182,7 +191,10 @@ def convert_directory(directory_path, output_dir=None):
                     'left': '1.25in',
                     'right': '1.25in'
                 },
-                print_background=True
+                print_background=True,
+                display_header_footer=True,
+                header_template='<span></span>',
+                footer_template=FOOTER_TEMPLATE
             )
             page.close()
             
