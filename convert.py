@@ -8,15 +8,23 @@ from playwright.sync_api import sync_playwright
 SCRIPT_DIR = Path(__file__).parent.resolve()
 FONT_PATH = SCRIPT_DIR / "Gerstner-Programm-Medium.otf"
 
-FOOTER_TEMPLATE = '''
-<div style="width: 100%; font-size: 9px; color: #999; text-align: right; padding-right: 0.5in;">
-    Generated using <a href="https://skop.dev" style="color: #999; text-decoration: none;">skop.dev</a>
-</div>
-'''
-
 def get_font_base64():
     with open(FONT_PATH, 'rb') as f:
         return base64.b64encode(f.read()).decode('utf-8')
+
+def get_footer_template():
+    font_b64 = get_font_base64()
+    return f'''
+<style>
+@font-face {{
+    font-family: 'Gerstner';
+    src: url('data:font/otf;base64,{font_b64}') format('opentype');
+}}
+</style>
+<div style="width: 100%; font-family: 'Gerstner', sans-serif; font-size: 9px; color: #999; text-align: right; padding-right: 0.5in;">
+    Generated using <a href="https://skop.dev" style="color: #999; text-decoration: none;">skop.dev</a>
+</div>
+'''
 
 def get_base_css():
     font_b64 = get_font_base64()
@@ -144,7 +152,7 @@ def convert_html_to_pdf(input_path, output_path=None):
             print_background=True,
             display_header_footer=True,
             header_template='<span></span>',
-            footer_template=FOOTER_TEMPLATE
+            footer_template=get_footer_template()
         )
         browser.close()
     
@@ -194,7 +202,7 @@ def convert_directory(directory_path, output_dir=None):
                 print_background=True,
                 display_header_footer=True,
                 header_template='<span></span>',
-                footer_template=FOOTER_TEMPLATE
+                footer_template=get_footer_template()
             )
             page.close()
             
